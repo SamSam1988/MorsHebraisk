@@ -116,8 +116,9 @@ h2{font-size:21px;margin:22px 0 10px;color:var(--orange);font-weight:700}
 .tile.g{border-top-width:2px;border-left:10px solid var(--olive)}
 .tile.wide,.tile.stat,.tile.mix{margin-top:10px}
 h2{margin:16px 0 8px}
+.tile.wide.g{margin-bottom:8px}
 </style></head><body><main id="app"></main><script>
-const APP_VERSION='2.3',APP_UPDATED='28. december 2026';
+const APP_VERSION='3.0',APP_UPDATED='29. december 2026';
 /* Hebrew is written in full spelling with nikud; the app strips the points when nikud is off.
    Nouns:  hebrew | danish | m/f | plural
    Other:  hebrew | danish
@@ -1241,7 +1242,7 @@ sentences:`אֵיפֹה יֵשׁ כַּסְפּוֹמָט|Hvor er der en hæveau
 צָרִיךְ לְהַרְאוֹת תְּעוּדַת זֶהוּת|Man skal vise identitetskort` }
 ];
 /* adjectives are used with the nouns of every field */
-const ADJ = `גָּדוֹל|גְּדוֹלָה|גְּדוֹלִים|גְּדוֹלוֹת|stor
+let ADJ = `גָּדוֹל|גְּדוֹלָה|גְּדוֹלִים|גְּדוֹלוֹת|stor
 קָטָן|קְטַנָּה|קְטַנִּים|קְטַנּוֹת|lille
 חָדָשׁ|חֲדָשָׁה|חֲדָשִׁים|חֲדָשׁוֹת|ny
 יָשָׁן|יְשָׁנָה|יְשָׁנִים|יְשָׁנוֹת|gammel
@@ -1254,7 +1255,659 @@ const ADJ = `גָּדוֹל|גְּדוֹלָה|גְּדוֹלִים|גְּדוֹ
 אָדוֹם|אֲדוּמָּה|אֲדוּמִּים|אֲדוּמּוֹת|rød
 יָרוֹק|יְרוּקָּה|יְרוּקִּים|יְרוּקּוֹת|grøn`;
 /* later fields, shown so she can see what is coming */
-const COMING = ['Tid og kalender','Tøj','Følelser og samtale','Kultur og højtider'];
+const COMING = ['Kultur og højtider'];
+
+/* ---------- the second helping: more words in every field, and three new fields ---------- */
+function MORE(id,nouns,verbs,sentences){const f=FIELDS.find(f=>f.id===id);if(nouns)f.nouns+='\n'+nouns;if(verbs)f.verbs+='\n'+verbs;if(sentences)f.sentences+='\n'+sentences}
+/* a new field may borrow words that already stand elsewhere (the clothes in the shop) */
+function FIELD(f){if(f.share){const[from,list]=f.share,want=list.split(' ').map(w=>w.replace(/-/g,' '));
+ const theirs=FIELDS.find(x=>x.id===from).nouns.split('\n');f.nouns=theirs.filter(l=>want.includes(l.split('|')[0])).join('\n')+'\n'+f.nouns}FIELDS.push(f)}
+function ADJECTIVES(more){ADJ+='\n'+more}
+MORE('kitchen',`בָּטָטָה|sød kartoffel|f|בָּטָטוֹת
+סֶלֶק|rødbede|m|סְלָקִים
+צְנוֹנִית|radise|f|צְנוֹנִיּוֹת
+כְּרוּבִית|blomkål|f|כְּרוּבִיּוֹת
+בְּרוֹקוֹלִי|broccoli|m|בְּרוֹקוֹלִי
+תֶּרֶד|spinat|m|תְּרָדִים
+סֶלֶרִי|selleri|m|סֶלֶרִי
+כְּרֵישָׁה|porre|f|כְּרֵישׁוֹת
+בָּצָל יָרוֹק|forårsløg|m|בְּצָלִים יְרוּקִּים
+פִּלְפֵּל אָדוֹם|rød peberfrugt|m|פִּלְפְּלִים אֲדוּמִּים
+כּוּסְבָּרָה|koriander|f|כּוּסְבָּרוֹת
+אַרְטִישׁוֹק|artiskok|m|אַרְטִישׁוֹקִים
+קוֹלְרַבִּי|glaskål|m|קוֹלְרַבִּי
+שׁוֹמָר|fennikel|m|שׁוֹמָרִים
+אַסְפָּרָגוּס|asparges|m|אַסְפָּרָגוּסִים
+קִיוִוי|kiwi|m|קִיוִוים
+אֲנָנָס|ananas|m|אֲנָנָסִים
+מַנְגּוֹ|mango|m|מַנְגּוֹאִים
+אֶשְׁכּוֹלִית|grapefrugt|f|אֶשְׁכּוֹלִיּוֹת
+קְלֵמֶנְטִינָה|klementin|f|קְלֵמֶנְטִינוֹת
+פֶּטֶל|hindbær|m|פְּטָלִים
+אוּכְמָנִית|blåbær|f|אוּכְמָנִיּוֹת
+אֲפַרְסְמוֹן|kakifrugt|m|אֲפַרְסְמוֹנִים
+צִימּוּק|rosin|m|צִימּוּקִים
+בָּשָׂר טָחוּן|hakket kød|m|-
+כֶּבֶשׂ|lammekød|m|כְּבָשִׂים
+בָּקָר|oksekød|m|-
+הוֹדוּ|kalkun|m|-
+סָלְמוֹן|laks|m|סָלְמוֹנִים
+טוּנָה|tun|f|טוּנוֹת
+קְצִיצָה|frikadelle|f|קְצִיצוֹת
+שְׁנִיצֶל|schnitzel|m|שְׁנִיצֶלִים
+חֲבִיתָה|omelet|f|חֲבִיתוֹת
+פַּנְקֵק|pandekage|m|פַּנְקֵקִים
+דַּיְסָה|grød|f|דַּיְסוֹת
+דָּגָן|korn|m|דְּגָנִים
+טְחִינָה|sesampasta|f|-
+חוּמּוּס|hummus|m|-
+מָיוֹנֵז|mayonnaise|m|-
+חַרְדָּל|sennep|m|-
+קֶטְשׁוֹפּ|ketchup|m|-
+רוֹטֶב|sovs|m|רְטָבִים
+בָּצֵק|dej|m|בְּצֵקוֹת
+פֵּירוּר|krumme|m|פֵּירוּרִים
+קְלִיפָּה|skræl|f|קְלִיפּוֹת
+גַּרְעִין|kerne|m|גַּרְעִינִים
+זַנְגְּבִיל|ingefær|m|-
+כַּמּוֹן|spidskommen|m|-
+כּוּרְכּוּם|gurkemeje|m|-
+וָנִיל|vanilje|m|-
+מַמְתָּק|slik|m|מַמְתָּקִים
+חָטִיף|snack|m|חֲטִיפִים
+סוֹדָה|danskvand|f|-
+בִּירָה|øl|f|בִּירוֹת
+מְעַרְבֵּל|køkkenmaskine|m|מְעַרְבְּלִים
+מִשְׁקָל|vægt|m|מִשְׁקָלִים
+סַכִּין|kniv|m|סַכִּינִים
+מַגְרֵדָה|dejskraber|f|מַגְרֵדוֹת`,
+`לְקַלֵּף|at skrælle|skræller|skrællede|מְקַלֵּף|מְקַלֶּפֶת|מְקַלְּפִים|מְקַלְּפוֹת|קִילַּפְתִּי|קִילַּפְתָּ|קִילַּפְתְּ|קִילֵּף|קִילְּפָה|קִילַּפְנוּ|קִילַּפְתֶּם|קִילְּפוּ
+לִטְעוֹם|at smage|smager|smagte|טוֹעֵם|טוֹעֶמֶת|טוֹעֲמִים|טוֹעֲמוֹת|טָעַמְתִּי|טָעַמְתָּ|טָעַמְתְּ|טָעַם|טָעֲמָה|טָעַמְנוּ|טְעַמְתֶּם|טָעֲמוּ
+לִמְזוֹג|at skænke|skænker|skænkede|מוֹזֵג|מוֹזֶגֶת|מוֹזְגִים|מוֹזְגוֹת|מָזַגְתִּי|מָזַגְתָּ|מָזַגְתְּ|מָזַג|מָזְגָה|מָזַגְנוּ|מְזַגְתֶּם|מָזְגוּ
+לְהַרְתִּיחַ|at koge vand|koger|kogte|מַרְתִּיחַ|מַרְתִּיחָה|מַרְתִּיחִים|מַרְתִּיחוֹת|הִרְתַּחְתִּי|הִרְתַּחְתָּ|הִרְתַּחַתְּ|הִרְתִּיחַ|הִרְתִּיחָה|הִרְתַּחְנוּ|הִרְתַּחְתֶּם|הִרְתִּיחוּ
+לִטְחוֹן|at kværne|kværner|kværnede|טוֹחֵן|טוֹחֶנֶת|טוֹחֲנִים|טוֹחֲנוֹת|טָחַנְתִּי|טָחַנְתָּ|טָחַנְתְּ|טָחַן|טָחֲנָה|טָחַנּוּ|טְחַנְתֶּם|טָחֲנוּ`,
+`תַּקְלִיף אֶת הַגֶּזֶר בְּבַקָּשָׁה|Skræl lige gulerødderne
+הַמַּיִם כְּבָר רוֹתְחִים|Vandet koger allerede
+קָנִיתִי יְרָקוֹת טְרִיִּים בַּשּׁוּק|Jeg købte friske grøntsager på markedet
+הַמָּרָק צָרִיךְ עוֹד מֶלַח|Suppen mangler salt`);
+
+MORE('travel',`אוֹטוֹסְטְרָדָה|motorvej|f|אוֹטוֹסְטְרָדוֹת
+מַחְלֵף|motorvejsudfletning|m|מַחְלֵפִים
+נָתִיב|kørebane|m|נְתִיבִים
+שׁוּלַיִים|vejkant|m|שׁוּלַיִים
+סִיבּוּב|sving|m|סִיבּוּבִים
+עֲלִיָּיה|stigning|f|עֲלִיּוֹת
+יְרִידָה|nedkørsel|f|יְרִידוֹת
+אַגְרָה|vejafgift|f|אַגְרוֹת
+קְנָס|bødestraf|m|קְנָסוֹת
+מְהִירוּת|hastighed|f|מְהִירוּיוֹת
+עֲקִיפָה|overhaling|f|עֲקִיפוֹת
+חַנְיוֹן|parkeringshus|m|חַנְיוֹנִים
+מַדְחָן|parkometer|m|מַדְחָנִים
+רֶכֶב|køretøj|m|כְּלֵי רֶכֶב
+קַטְנוֹעַ|scooter|m|קַטְנוֹעִים
+קוֹרְקִינֵט|løbehjul|m|קוֹרְקִינֵטִים
+קַסְדָּה|hjelm|f|קַסְדּוֹת
+מַסּוֹק|helikopter|m|מַסּוֹקִים
+מַעְבּוֹרֶת|færge|f|מַעְבּוֹרוֹת
+חַשְׁמַלִּית|sporvogn|f|חַשְׁמַלִּיּוֹת
+רַכֶּבֶל|svævebane|m|רַכְּבָלִים
+מִפְרָשִׂית|sejlbåd|f|מִפְרָשִׂיּוֹת
+מַזָּח|mole|m|מְזָחִים
+קַבַּרְנִיט|kaptajn|m|קַבַּרְנִיטִים
+צֶוֶות|besætning|m|צְוָותִים
+מְבַקֵּר כַּרְטִיסִים|billetkontrollør|m|מְבַקְּרֵי כַּרְטִיסִים
+כַּרְטִיס עֲלִיָּיה לַמָּטוֹס|boardingkort|m|כַּרְטִיסֵי עֲלִיָּיה לַמָּטוֹס
+מַסּוֹעַ|bagagebånd|m|מַסּוֹעִים
+כָּנָף|vinge|f|כְּנָפַיִים
+מִגְדַּל פִּיקּוּחַ|kontroltårn|m|מִגְדְּלֵי פִּיקּוּחַ
+מֶרְכַּז מְבַקְּרִים|besøgscenter|m|מֶרְכְּזֵי מְבַקְּרִים
+אַכְסַנְיָה|vandrerhjem|f|אַכְסַנְיוֹת
+צִימֶר|feriehytte|m|צִימֶרִים
+אוֹהֶל|telt|m|אוֹהָלִים
+שַׂק שֵׁינָה|sovepose|m|שַׂקֵּי שֵׁינָה
+מִצְפֶּה|udsigtspunkt|m|מִצְפִּים
+טַיֶּלֶת|strandpromenade|f|טַיָּלוֹת
+סִיּוּר|rundtur|m|סִיּוּרִים
+כַּרְטִיס כְּנִיסָה|entrébillet|m|כַּרְטִיסֵי כְּנִיסָה
+מַטְבֵּעַ זָר|fremmed valuta|m|מַטְבְּעוֹת זָרִים
+שַׁעַר חֲלִיפִין|valutakurs|m|שַׁעֲרֵי חֲלִיפִין
+שַׁגְרִירוּת|ambassade|f|שַׁגְרִירוּיוֹת
+בִּיטּוּל|aflysning|m|בִּיטּוּלִים
+הֶחְזֵר|refusion|m|הֶחְזֵרִים
+תַּעֲרִיף|takst|m|תַּעֲרִיפִים
+מִשְׁקֶפֶת|kikkert|f|מִשְׁקָפוֹת
+כָּרִית צַוָּואר|nakkepude|f|כָּרִיּוֹת צַוָּואר
+אָטַם אוֹזְנַיִים|øreprop|m|אַטְמֵי אוֹזְנַיִים
+אוֹזְנִיָּה|høretelefon|f|אוֹזְנִיּוֹת
+כְּרָזָה|plakat|f|כְּרָזוֹת
+הוֹדָעָה|meddelelse|f|הוֹדָעוֹת
+חֵץ|pil|m|חִצִּים
+קָצֶה|ende|m|קְצָווֹת
+פִּינָּה|hjørne|f|פִּינּוֹת
+אֶמְצַע|midte|m|אֶמְצָעִים`,
+`לְהַזִּיז|at flytte|flytter|flyttede|מֵזִיז|מְזִיזָה|מְזִיזִים|מְזִיזוֹת|הִזַּזְתִּי|הִזַּזְתָּ|הִזַּזְתְּ|הֵזִיז|הֵזִיזָה|הִזַּזְנוּ|הִזַּזְתֶּם|הֵזִיזוּ
+לִטְעוֹת|at tage fejl|tager fejl|tog fejl|טוֹעֶה|טוֹעָה|טוֹעִים|טוֹעוֹת|טָעִיתִי|טָעִיתָ|טָעִית|טָעָה|טָעֲתָה|טָעִינוּ|טְעִיתֶם|טָעוּ
+לְבַטֵּל|at aflyse|aflyser|aflyste|מְבַטֵּל|מְבַטֶּלֶת|מְבַטְּלִים|מְבַטְּלוֹת|בִּיטַּלְתִּי|בִּיטַּלְתָּ|בִּיטַּלְתְּ|בִּיטֵּל|בִּיטְּלָה|בִּיטַּלְנוּ|בִּיטַּלְתֶּם|בִּיטְּלוּ
+לִשְׂכּוֹר|at leje|lejer|lejede|שׂוֹכֵר|שׂוֹכֶרֶת|שׂוֹכְרִים|שׂוֹכְרוֹת|שָׂכַרְתִּי|שָׂכַרְתָּ|שָׂכַרְתְּ|שָׂכַר|שָׂכְרָה|שָׂכַרְנוּ|שְׂכַרְתֶּם|שָׂכְרוּ`);
+MORE('health',`אֲבַעְבּוּעוֹת רוּחַ|skoldkopper|f|-
+חַצֶּבֶת|mæslinger|f|-
+אַדֶּמֶת|røde hunde|f|-
+חַזֶּרֶת|fåresyge|f|-
+שָׁנִית|skarlagensfeber|f|-
+שַׁעֶלֶת|kighoste|f|-
+שִׁיתּוּק יְלָדִים|polio|m|-
+דַּלֶּקֶת אוֹזְנַיִים|mellemørebetændelse|f|דַּלָּקוֹת אוֹזְנַיִים
+דַּלֶּקֶת שְׁקֵדִים|halsbetændelse|f|דַּלָּקוֹת שְׁקֵדִים
+דַּלֶּקֶת עֵינַיִים|øjenbetændelse|f|דַּלָּקוֹת עֵינַיִים
+דַּלֶּקֶת רֵיאוֹת|lungebetændelse|f|דַּלָּקוֹת רֵיאוֹת
+כִּינָּה|lus|f|כִּינִּים
+פְּרִיחָה|udslæt|f|-
+גֵּירוּד|kløe|m|-
+הֲקָאָה|opkastning|f|הֲקָאוֹת
+כְּאֵב בֶּטֶן|mavepine|m|כְּאֵבֵי בֶּטֶן
+כְּאֵב גָּרוֹן|ondt i halsen|m|כְּאֵבֵי גָּרוֹן
+צְמַרְמוֹרֶת|kulderystelser|f|-
+מַחֲלָה|sygdom|f|מַחֲלוֹת
+מַחֲלַת יְלָדִים|børnesygdom|f|מַחֲלוֹת יְלָדִים
+נְגִיף|virus|m|נְגִיפִים
+חַיְדַּק|bakterie|m|חַיְדַּקִּים
+הַדְבָּקָה|smitte|f|הַדְבָּקוֹת
+בִּידּוּד|isolation|m|-
+תַּרְכִּיב|vaccinestof|m|תַּרְכִּיבִים
+פִּנְקַס חִיסּוּנִים|vaccinationskort|m|פִּנְקְסֵי חִיסּוּנִים
+טִיפַּת חָלָב|sundhedsplejen for spædbørn|f|-
+רוֹפֵא יְלָדִים|børnelæge|m|רוֹפְאֵי יְלָדִים
+רוֹפֵא מִשְׁפָּחָה|praktiserende læge|m|רוֹפְאֵי מִשְׁפָּחָה
+אָח (בְּבֵית חוֹלִים)|sygeplejerske (mand)|m|אַחִים (בְּבֵית חוֹלִים)
+מְיַילֶּדֶת|jordemoder|f|מְיַילְּדוֹת
+מְנַתֵּחַ|kirurg|m|מְנַתְּחִים
+פָּרָמֶדִיק|ambulanceredder|m|פָּרָמֶדִיקִים
+חֲדַר מִיּוּן|skadestue|m|חַדְרֵי מִיּוּן
+מַחְלָקָה (בְּבֵית חוֹלִים)|hospitalsafdeling|f|מַחְלָקוֹת (בְּבֵית חוֹלִים)
+חֲדַר הַמְתָּנָה|venteværelse|m|חַדְרֵי הַמְתָּנָה
+בְּדִיקַת שֶׁתֶן|urinprøve|f|בְּדִיקוֹת שֶׁתֶן
+שֶׁתֶן|urin|m|-
+צוֹאָה|afføring|f|-
+דּוֹפֶק|puls|m|דְּפָקִים
+מַד לַחַץ דָּם|blodtryksmåler|m|מַדֵּי לַחַץ דָּם
+סְטֵתוֹסְקוֹפּ|stetoskop|m|סְטֵתוֹסְקוֹפִּים
+אוּלְטְרָסָאוּנְד|ultralyd|m|-
+הַרְדָּמָה|bedøvelse|f|הַרְדָּמוֹת
+תֶּפֶר|sting|m|תְּפָרִים
+מַחַט|nål|f|מְחָטִים
+מַזְרֵק|sprøjte (redskab)|m|מַזְרְקִים
+גֶּבֶס|gips|m|גְּבָסִים
+אֶלֶד|skinne til brud|m|אֲלָדִים
+פֶּנִיצִילִין|penicillin|m|-
+אַנְטִיבְּיוֹטִיקָה|antibiotika|f|-
+מְשַׁכֵּךְ כְּאֵבִים|smertestillende|m|מְשַׁכְּכֵי כְּאֵבִים
+גְּלוּלָה|pille (kapsel)|f|גְּלוּלוֹת
+טַבְּלִיָּה|tablet|f|טַבְּלִיּוֹת
+מַשְׁאֵף|inhalator|m|מַשְׁאֵפִים
+וִיטָמִין|vitamin|m|וִיטָמִינִים
+חִיטּוּי|desinfektion|m|-
+צֶמֶר גֶּפֶן|vat|m|-
+תִּיק עֶזְרָה רִאשׁוֹנָה|førstehjælpstaske|m|תִּיקֵי עֶזְרָה רִאשׁוֹנָה
+עֲקִיצָה|insektstik|f|עֲקִיצוֹת
+שְׂרִיטָה|skramme|f|שְׂרִיטוֹת
+נֶקַע|forstuvning|m|נְקָעִים
+זַעֲזוּעַ מוֹחַ|hjernerystelse|m|-
+הֶתְקֵף לֵב|hjerteanfald|m|הֶתְקְפֵי לֵב
+שָׁבָץ|slagtilfælde|m|-
+סַרְטָן|kræft|m|-
+מִיגְרֵנָה|migræne|f|מִיגְרֵנוֹת`,
+`לִבְכּוֹת|at græde|græder|græd|בּוֹכֶה|בּוֹכָה|בּוֹכִים|בּוֹכוֹת|בָּכִיתִי|בָּכִיתָ|בָּכִית|בָּכָה|בָּכְתָה|בָּכִינוּ|בְּכִיתֶם|בָּכוּ
+לְהָקִיא|at kaste op|kaster op|kastede op|מֵקִיא|מְקִיאָה|מְקִיאִים|מְקִיאוֹת|הֵקֵאתִי|הֵקֵאתָ|הֵקֵאת|הֵקִיא|הֵקִיאָה|הֵקֵאנוּ|הֲקֵאתֶם|הֵקִיאוּ
+לְחַסֵּן|at vaccinere|vaccinerer|vaccinerede|מְחַסֵּן|מְחַסֶּנֶת|מְחַסְּנִים|מְחַסְּנוֹת|חִיסַּנְתִּי|חִיסַּנְתָּ|חִיסַּנְתְּ|חִיסֵּן|חִיסְּנָה|חִיסַּנּוּ|חִיסַּנְתֶּם|חִיסְּנוּ
+לִמְרוֹחַ|at smøre på|smører|smurte|מוֹרֵחַ|מוֹרַחַת|מוֹרְחִים|מוֹרְחוֹת|מָרַחְתִּי|מָרַחְתָּ|מָרַחַתְּ|מָרַח|מָרְחָה|מָרַחְנוּ|מְרַחְתֶּם|מָרְחוּ`,
+`לַיֶּלֶד יֵשׁ אֲבַעְבּוּעוֹת רוּחַ|Barnet har skoldkopper
+צָרִיךְ לָתֵת בְּדִיקַת שֶׁתֶן|Man skal aflevere en urinprøve
+הָאָחוֹת מוֹדֶדֶת לִי דּוֹפֶק|Sygeplejersken tager min puls
+תִּמְרַח אֶת הַמִּשְׁחָה פַּעֲמַיִים בְּיוֹם|Smør salven på to gange om dagen`);
+MORE('family',`סָב רַבָּא|oldefar|m|סָבִים רַבָּאִים
+סַבְתָּא רַבָּא|oldemor|f|סַבְתּוֹת רַבָּא
+אָח חוֹרֵג|stedbror|m|אַחִים חוֹרְגִים
+אֵם חוֹרֶגֶת|stedmor|f|אִמָּהוֹת חוֹרְגוֹת
+גָּרוּשׁ|fraskilt mand|m|גְּרוּשִׁים
+רַוָּוק|ungkarl|m|רַוָּוקִים
+אָרוּס|forlovede (mand)|m|אֲרוּסִים
+אֲרוּסָה|forlovede (kvinde)|f|אֲרוּסוֹת
+אֵירוּסִין|forlovelse|m|-
+טֶקֶס|ceremoni|m|טְקָסִים
+בְּרִית מִילָה|omskærelsesfest|f|-
+בַּר מִצְוָוה|bar mitzva|f|בְּרֵי מִצְוָוה
+בַּת מִצְוָוה|bat mitzva|f|בְּנוֹת מִצְוָוה
+לְוָוִיָּה|begravelse|f|לְוָוִיּוֹת
+אֵבֶל|sorg|m|-
+צָאֱצָא|efterkommer|m|צָאֱצָאִים
+שֵׁם מִשְׁפָּחָה|efternavn|m|שְׁמוֹת מִשְׁפָּחָה
+כִּינּוּי|kælenavn|m|כִּינּוּיִים
+אִימּוּץ|adoption|m|-
+מְטַפֶּלֶת|barnepige|f|מְטַפְּלוֹת
+עֲרִיסָה|vugge|f|עֲרִיסוֹת
+עֲגָלַת תִּינוֹק|barnevogn|f|עֶגְלוֹת תִּינוֹק
+חִיתּוּל|ble|m|חִיתּוּלִים
+מוֹצֵץ|sut|m|מוֹצְצִים
+צַעֲצוּעַ רַךְ|bamse|m|צַעֲצוּעִים רַכִּים
+בּוּבָּה|dukke|f|בּוּבּוֹת
+קוּבִּיָּיה|byggeklods|f|קוּבִּיּוֹת
+פָּאזֶל|puslespil|m|פָּאזְלִים
+מִשְׂחָק|spil|m|מִשְׂחָקִים
+כִּיתָּה|klasse|f|כִּיתּוֹת
+שִׁיעוּרֵי בַּיִת|lektier|m|-
+מַחֲנֶה קַיִץ|sommerlejr|m|מַחֲנוֹת קַיִץ
+צָבָא|militær|m|צְבָאוֹת
+אוּנִיבֶרְסִיטָה|universitet|f|אוּנִיבֶרְסִיטָאוֹת
+אוֹפִי|karakter (personlighed)|m|-
+חִינּוּךְ|opdragelse|m|-
+כָּבוֹד|respekt|m|-
+אֵמוּן|tillid|m|-
+קִנְאָה|jalousi|f|-`,
+`לְהִוָּולֵד|at blive født|bliver født|blev født|נוֹלָד|נוֹלֶדֶת|נוֹלָדִים|נוֹלָדוֹת|נוֹלַדְתִּי|נוֹלַדְתָּ|נוֹלַדְתְּ|נוֹלַד|נוֹלְדָה|נוֹלַדְנוּ|נוֹלַדְתֶּם|נוֹלְדוּ
+לְנַשֵּׁק|at kysse|kysser|kyssede|מְנַשֵּׁק|מְנַשֶּׁקֶת|מְנַשְּׁקִים|מְנַשְּׁקוֹת|נִישַּׁקְתִּי|נִישַּׁקְתָּ|נִישַּׁקְתְּ|נִישֵּׁק|נִישְּׁקָה|נִישַּׁקְנוּ|נִישַּׁקְתֶּם|נִישְּׁקוּ
+לְגַדֵּל|at opfostre|opfostrer|opfostrede|מְגַדֵּל|מְגַדֶּלֶת|מְגַדְּלִים|מְגַדְּלוֹת|גִּידַּלְתִּי|גִּידַּלְתָּ|גִּידַּלְתְּ|גִּידֵּל|גִּידְּלָה|גִּידַּלְנוּ|גִּידַּלְתֶּם|גִּידְּלוּ
+לִצְחוֹק|at grine|griner|grinede|צוֹחֵק|צוֹחֶקֶת|צוֹחֲקִים|צוֹחֲקוֹת|צָחַקְתִּי|צָחַקְתָּ|צָחַקְתְּ|צָחַק|צָחֲקָה|צָחַקְנוּ|צְחַקְתֶּם|צָחֲקוּ`);
+
+MORE('home',`חֲדַר יְלָדִים|børneværelse|m|חַדְרֵי יְלָדִים
+פִּינַּת אוֹכֶל|spisekrog|f|פִּינּוֹת אוֹכֶל
+עֲלִיַּית גַּג|loftrum|f|עֲלִיּוֹת גַּג
+מַרְתֵּף|kælder|m|מַרְתְּפִים
+מוּסָךְ פְּרָטִי|garage|m|מוּסָכִים פְּרָטִיִּים
+אֲרוּבָּה|skorsten|f|אֲרוּבּוֹת
+אָח (לְחִימּוּם)|pejs|m|אַחִים (לְחִימּוּם)
+מַשְׁקוֹף|dørkarm|m|מַשְׁקוֹפִים
+מְזוּזָה|mezuza|f|מְזוּזוֹת
+יָדִית דֶּלֶת|dørhåndtag|f|יָדִיּוֹת דֶּלֶת
+צִיר|hængsel|m|צִירִים
+אַדֶּנֶת חַלּוֹן|vindueskarm|f|אַדְנוֹת חַלּוֹן
+מַעֲקֶה|gelænder|m|מַעֲקוֹת
+שִׁידָּה|kommode|f|שִׁידּוֹת
+אָרוֹן בְּגָדִים|klædeskab|m|אֲרוֹנוֹת בְּגָדִים
+קוֹלָב|bøjle|m|קוֹלָבִים
+שְׁרַפְרַף|skammel|m|שְׁרַפְרַפִּים
+מַגֶּבֶת אַמְבָּט|badehåndklæde|f|מַגְּבוֹת אַמְבָּט
+שָׁטִיחוֹן|dørmåtte|m|שָׁטִיחוֹנִים
+אַסְלָה|toiletkumme|f|אַסְלוֹת
+נִיקּוּי|rengøring|m|נִיקּוּיִים
+אַבְקַת כְּבִיסָה|vaskepulver|f|אַבְקוֹת כְּבִיסָה
+מְרַכֵּךְ|skyllemiddel|m|מְרַכְּכִים
+אַקּוֹנוֹמִיקָה|klorin|f|-
+מַתְלֵה כְּבִיסָה|tørrestativ|m|מַתְלֵי כְּבִיסָה
+אָטַב כְּבִיסָה|tøjklemme|m|אֲטָבֵי כְּבִיסָה
+מַיְיבֵּשׁ|tørretumbler|m|מַיְיבְּשִׁים
+סוּדָר לְמִיטָּה|sengetæppe|m|סוּדָרִים לְמִיטָּה
+שָׁעוֹן מְעוֹרֵר|vækkeur|m|שְׁעוֹנִים מְעוֹרְרִים
+פָּנַס כִּיס|lommelygte|m|פָּנָסֵי כִּיס
+גַּפְרוּר|tændstik|m|גַּפְרוּרִים
+מַצִּית|lighter|m|מַצִּיתִים
+מַקְדֵּחָה|boremaskine|f|מַקְדֵּחוֹת
+מַסּוֹר|sav|m|מַסּוֹרִים
+צֶבַע לְקִיר|vægmaling|m|צְבָעִים לְקִיר
+דֶּבֶק|lim|m|דְּבָקִים
+חֶבֶל|reb|m|חֲבָלִים
+אַרְגַּז כֵּלִים|værktøjskasse|m|אַרְגְּזֵי כֵּלִים
+קַרְטוֹן|papkasse|m|קַרְטוֹנִים
+שְׁכַר לִימּוּד|skolepenge|m|-
+וַעַד בַּיִת|ejerforening|m|וַעֲדֵי בַּיִת
+דַּיָּיר|beboer|m|דַּיָּירִים
+בַּעַל בַּיִת|udlejer|m|בַּעֲלֵי בַּיִת
+מַשְׁכַּנְתָּה|realkreditlån|f|מַשְׁכַּנְתָּאוֹת`,
+`לִבְנוֹת|at bygge|bygger|byggede|בּוֹנֶה|בּוֹנָה|בּוֹנִים|בּוֹנוֹת|בָּנִיתִי|בָּנִיתָ|בָּנִית|בָּנָה|בָּנְתָה|בָּנִינוּ|בְּנִיתֶם|בָּנוּ
+לִצְבּוֹעַ|at male|maler|malede|צוֹבֵעַ|צוֹבַעַת|צוֹבְעִים|צוֹבְעוֹת|צָבַעְתִּי|צָבַעְתָּ|צָבַעַתְּ|צָבַע|צָבְעָה|צָבַעְנוּ|צְבַעְתֶּם|צָבְעוּ
+לִנְעוֹל|at låse|låser|låste|נוֹעֵל|נוֹעֶלֶת|נוֹעֲלִים|נוֹעֲלוֹת|נָעַלְתִּי|נָעַלְתָּ|נָעַלְתְּ|נָעַל|נָעֲלָה|נָעַלְנוּ|נְעַלְתֶּם|נָעֲלוּ
+לְקַפֵּל|at folde|folder|foldede|מְקַפֵּל|מְקַפֶּלֶת|מְקַפְּלִים|מְקַפְּלוֹת|קִיפַּלְתִּי|קִיפַּלְתָּ|קִיפַּלְתְּ|קִיפֵּל|קִיפְּלָה|קִיפַּלְנוּ|קִיפַּלְתֶּם|קִיפְּלוּ`);
+MORE('shop',`מִינִימַרְקֶט|minimarked|m|מִינִימַרְקֶטִים
+מַכּוֹלֶת|købmand (butik)|f|מַכּוֹלוֹת
+יַרְקָן|grønthandler|m|יַרְקָנִים
+חֲנוּת נוֹחוּת|kiosk med døgnåbent|f|חֲנוּיוֹת נוֹחוּת
+בֵּית מִסְחָר|handelshus|m|בָּתֵּי מִסְחָר
+דּוּכָן|bod|m|דּוּכָנִים
+מִדָּף קִירוּר|kølehylde|m|מִדְּפֵי קִירוּר
+מַעֲבָר בֵּין מַדָּפִים|gang i butikken|m|מַעֲבָרִים בֵּין מַדָּפִים
+מוֹכֶרֶת|ekspedient (kvinde)|f|מוֹכְרוֹת
+מְחִירוֹן|prisliste|m|מְחִירוֹנִים
+תָּג מְחִיר|prismærke|m|תָּגֵי מְחִיר
+בַּרְקוֹד|stregkode|m|בַּרְקוֹדִים
+קוּפּוֹן|kupon|m|קוּפּוֹנִים
+שׁוֹבֵר מַתָּנָה|gavekort|m|שׁוֹבְרֵי מַתָּנָה
+סוֹף עוֹנָה|udsalg|m|-
+עֶסְקָה|handel (aftale)|f|עֲסָקוֹת
+תַּשְׁלוּמִים|afdrag|m|-
+חִיּוּב|opkrævning|m|חִיּוּבִים
+חֶשְׁבּוֹנִית|faktura|f|חֶשְׁבּוֹנִיּוֹת
+מִינִימוּם|minimum|m|-
+אֲרִיזָה|emballage|f|אֲרִיזוֹת
+קוּפְסָה|æske|f|קוּפְסָאוֹת
+פַּחִית|dåse|f|פַּחִיּוֹת
+שַׂק|sæk|m|שַׂקִּים
+גַּרְבַּיִים קְצָרִים|ankelsokker|m|-
+תְּרִיסָר|dusin|m|תְּרִיסָרִים
+גְּרָם|gram|m|גְּרָמִים
+מֶטֶר|meter|m|מֶטְרִים
+מוּתָג|mærke (brand)|m|מוּתָגִים
+אֵיכוּת|kvalitet|f|אֵיכוּיוֹת
+כַּמּוּת|mængde|f|כַּמּוּיוֹת
+מְלַאי|lager (varer)|m|מְלָאִים
+סַפָּק|leverandør|m|סַפָּקִים
+שָׁלִיחַ|bud|m|שְׁלִיחִים
+דְּמֵי מִשְׁלוֹחַ|fragt|m|-
+הַחְלָפָה|ombytning|f|הַחְלָפוֹת
+תְּלוּנָה|klage|f|תְּלוּנוֹת
+שֵׁירוּת לָקוֹחוֹת|kundeservice|m|-
+אַתָּר קְנִיּוֹת|netbutik|m|אַתְרֵי קְנִיּוֹת
+אַפְּלִיקַצְיָה|app|f|אַפְּלִיקַצְיוֹת
+מַתָּנָה חִינָּם|gratis gave|f|מַתָּנוֹת חִינָּם`,
+`לְהַשְׁווֹת|at sammenligne|sammenligner|sammenlignede|מַשְׁוֶוה|מַשְׁוָוה|מַשְׁוִוים|מַשְׁווֹת|הִשְׁוֵויתִי|הִשְׁוֵויתָ|הִשְׁוֵוית|הִשְׁוָוה|הִשְׁוְותָה|הִשְׁוֵוינוּ|הִשְׁוֵויתֶם|הִשְׁווּ
+לִשְׁקוֹל|at veje|vejer|vejede|שׁוֹקֵל|שׁוֹקֶלֶת|שׁוֹקְלִים|שׁוֹקְלוֹת|שָׁקַלְתִּי|שָׁקַלְתָּ|שָׁקַלְתְּ|שָׁקַל|שָׁקְלָה|שָׁקַלְנוּ|שְׁקַלְתֶּם|שָׁקְלוּ
+לֶאֱסוֹף|at hente (samle op)|henter|hentede|אוֹסֵף|אוֹסֶפֶת|אוֹסְפִים|אוֹסְפוֹת|אָסַפְתִּי|אָסַפְתָּ|אָסַפְתְּ|אָסַף|אָסְפָה|אָסַפְנוּ|אֲסַפְתֶּם|אָסְפוּ
+לַחְסוֹךְ|at spare|sparer|sparede|חוֹסֵךְ|חוֹסֶכֶת|חוֹסְכִים|חוֹסְכוֹת|חָסַכְתִּי|חָסַכְתָּ|חָסַכְתְּ|חָסַךְ|חָסְכָה|חָסַכְנוּ|חֲסַכְתֶּם|חָסְכוּ`);
+
+MORE('nature',`טִפְטוּף|støvregn|m|טִפְטוּפִים
+מִמְטָר|byge|m|מִמְטָרִים
+סוּפָה|uvejr|f|סוּפוֹת
+בְּרִיזָה|brise|f|-
+אוֹבֶךְ|støvdis|m|-
+שְׁלוּלִית|vandpyt|f|שְׁלוּלִיּוֹת
+נָחַל|bæk|m|נְחָלִים
+בִּיצָה (אֲדָמָה)|mose|f|בִּיצוֹת (אֲדָמָה)
+מִישׁוֹר|slette|m|מִישׁוֹרִים
+פִּסְגָה|bjergtop|f|פְּסָגוֹת
+מִדְרוֹן|skråning|m|מִדְרוֹנִים
+חוֹף יָם|havstrand|m|חוֹפֵי יָם
+צֶדֶף|muslingeskal|m|צְדָפִים
+עָפָר|støv (jord)|m|-
+חָצָץ|grus|m|-
+גֶּזַע|træstamme|m|גְּזָעִים
+צַמֶּרֶת|trækrone|f|צַמָּרוֹת
+נִיצָן|knop|m|נִיצָנִים
+עֲלֵה כּוֹתֶרֶת|kronblad|m|עֲלֵי כּוֹתֶרֶת
+קוֹץ|torn|m|קוֹצִים
+טַחַב|mos|m|טְחָבִים
+זַיִת (עֵץ)|oliventræ|m|זֵיתִים (עֲצֵי)
+אוֹרֶן|fyrretræ|m|אֳרָנִים
+בְּרוֹשׁ|cypres|m|בְּרוֹשִׁים
+צִבְעוֹנִי|tulipan|m|צִבְעוֹנִים
+פָּרָג|valmue|m|פְּרָגִים
+רַקֶּפֶת|alpeviol|f|רַקָּפוֹת
+אַיָּל|hjort|m|אַיָּלִים
+יָעֵל|stenbuk|m|יְעֵלִים
+קִיפּוֹד|pindsvin|m|קִיפּוֹדִים
+סְנָאִי|egern|m|סְנָאִים
+תַּרְנְגוֹל|hane|m|תַּרְנְגוֹלִים
+בַּרְוָוז|and|m|בַּרְוָוזִים
+אַוָּוז|gås|m|אַוָּוזִים
+יוֹנָה|due|f|יוֹנִים
+עוֹרֵב|krage|m|עוֹרְבִים
+נֶשֶׁר|grib|m|נְשָׁרִים
+חֲסִידָה|stork|f|חֲסִידוֹת
+עֵז|ged|f|עִזִּים
+עֵגֶל|kalv|m|עֲגָלִים
+גּוּר|hvalp|m|גּוּרִים
+לְטָאָה|firben|f|לְטָאוֹת
+חִילָּזוֹן|snegl|m|חֶלְזוֹנוֹת
+תּוֹלַעַת|orm|f|תּוֹלָעִים
+כָּרִישׁ|haj|m|כְּרִישִׁים
+לִוְויָתָן|hval|m|לִוְויָתָנִים`,
+`לִפְרוֹחַ|at blomstre|blomstrer|blomstrede|פּוֹרֵחַ|פּוֹרַחַת|פּוֹרְחִים|פּוֹרְחוֹת|פָּרַחְתִּי|פָּרַחְתָּ|פָּרַחַתְּ|פָּרַח|פָּרְחָה|פָּרַחְנוּ|פְּרַחְתֶּם|פָּרְחוּ
+לָעוּף|at flyve (om dyr)|flyver|fløj|עָף|עָפָה|עָפִים|עָפוֹת|עַפְתִּי|עַפְתָּ|עַפְתְּ|עָף|עָפָה|עַפְנוּ|עַפְתֶּם|עָפוּ
+לְטַפֵּס|at klatre|klatrer|klatrede|מְטַפֵּס|מְטַפֶּסֶת|מְטַפְּסִים|מְטַפְּסוֹת|טִיפַּסְתִּי|טִיפַּסְתָּ|טִיפַּסְתְּ|טִיפֵּס|טִיפְּסָה|טִיפַּסְנוּ|טִיפַּסְתֶּם|טִיפְּסוּ`);
+
+MORE('work',`מַעֲסִיק|arbejdsgiver|m|מַעֲסִיקִים
+שָׂכָר|løn (timeløn)|m|-
+תְּלוּשׁ מַשְׂכּוֹרֶת|lønseddel|m|תְּלוּשֵׁי מַשְׂכּוֹרֶת
+שָׁעוֹת נוֹסָפוֹת|overarbejde|f|-
+קִידּוּם|forfremmelse|m|קִידּוּמִים
+פִּיטּוּרִים|fyring|m|-
+הִתְפַּטְּרוּת|opsigelse|f|-
+אַבְטָלָה|arbejdsløshed|f|-
+קוֹרוֹת חַיִּים|CV|m|-
+הֶעָרָה|bemærkning|f|הֶעָרוֹת
+דֵּעָה|mening|f|דֵּעוֹת
+הַחְלָטָה|beslutning|f|הַחְלָטוֹת
+בְּעָיָה|problem|f|בְּעָיוֹת
+פִּתְרוֹן|løsning|m|פִּתְרוֹנוֹת
+הַצָּעָה|forslag|f|הַצָּעוֹת
+צֶוֶות עֲבוֹדָה|team|m|צְוָותֵי עֲבוֹדָה
+הִשְׁתַּלְמוּת|efteruddannelse|f|הִשְׁתַּלְמוּיוֹת
+מְהַנְדֵּס|ingeniør|m|מְהַנְדְּסִים
+עוֹרֵךְ דִּין|advokat|m|עוֹרְכֵי דִּין
+רוֹאֶה חֶשְׁבּוֹן|revisor|m|רוֹאֵי חֶשְׁבּוֹן
+מוֹרֶה|lærer (mand)|m|מוֹרִים
+חַשְׁמַלַּאי|elektriker|m|חַשְׁמַלָּאִים
+שְׁרַבְרָב|blikkenslager|m|שְׁרַבְרָבִים
+נַגָּר|snedker|m|נַגָּרִים
+טַבָּח|kok|m|טַבָּחִים`,
+`לְהִיפָּגֵשׁ|at mødes|mødes|mødtes|נִפְגָּשׁ|נִפְגֶּשֶׁת|נִפְגָּשִׁים|נִפְגָּשׁוֹת|נִפְגַּשְׁתִּי|נִפְגַּשְׁתָּ|נִפְגַּשְׁתְּ|נִפְגַּשׁ|נִפְגְּשָׁה|נִפְגַּשְׁנוּ|נִפְגַּשְׁתֶּם|נִפְגְּשׁוּ
+לְהַחְלִיט|at beslutte|beslutter|besluttede|מַחְלִיט|מַחְלִיטָה|מַחְלִיטִים|מַחְלִיטוֹת|הֶחְלַטְתִּי|הֶחְלַטְתָּ|הֶחְלַטְתְּ|הֶחְלִיט|הֶחְלִיטָה|הֶחְלַטְנוּ|הֶחְלַטְתֶּם|הֶחְלִיטוּ`);
+
+MORE('town',`תַּחֲנַת מִשְׁטָרָה|politistation|f|תַּחֲנוֹת מִשְׁטָרָה
+בֵּית מִשְׁפָּט|domstol|m|בָּתֵּי מִשְׁפָּט
+מִשְׂרַד הַפְּנִים|indenrigsministeriets kontor|m|-
+מֶרְכָּז קְהִילָּתִי|beboerhus|m|מֶרְכָּזִים קְהִילָּתִיִּים
+מוֹעֲדוֹן|klub|m|מוֹעֲדוֹנִים
+חֲדַר כּוֹשֶׁר|fitnesscenter|m|חַדְרֵי כּוֹשֶׁר
+אִצְטַדְיוֹן|stadion|m|אִצְטַדְיוֹנִים
+בֵּית קְבָרוֹת|kirkegård|m|בָּתֵּי קְבָרוֹת
+מִזְרָקָה|springvand|f|מִזְרָקוֹת
+פֶּסֶל|statue|m|פְּסָלִים
+מִגְדָּל|tårn|m|מִגְדָּלִים
+תּוֹר לְפָקִיד|kønummer|m|תּוֹרִים לְפָקִיד
+קַבָּלַת לָקוֹחוֹת|ekspeditionstid|f|-
+טוֹפֶס בַּקָּשָׁה|ansøgningsblanket|m|טוֹפְסֵי בַּקָּשָׁה
+אַרְנוֹנָה|kommuneskat på bolig|f|-
+גִּימְלָה|ydelse (offentlig)|f|גִּימְלָאוֹת
+הִתְנַדְּבוּת|frivilligt arbejde|f|-
+הַרְצָאָה|foredrag|f|הַרְצָאוֹת`,
+`לְהִירָשֵׁם|at tilmelde sig|tilmelder sig|tilmeldte sig|נִרְשָׁם|נִרְשֶׁמֶת|נִרְשָׁמִים|נִרְשָׁמוֹת|נִרְשַׁמְתִּי|נִרְשַׁמְתָּ|נִרְשַׁמְתְּ|נִרְשַׁם|נִרְשְׁמָה|נִרְשַׁמְנוּ|נִרְשַׁמְתֶּם|נִרְשְׁמוּ
+לִתְרוֹם|at donere|donerer|donerede|תּוֹרֵם|תּוֹרֶמֶת|תּוֹרְמִים|תּוֹרְמוֹת|תָּרַמְתִּי|תָּרַמְתָּ|תָּרַמְתְּ|תָּרַם|תָּרְמָה|תָּרַמְנוּ|תְּרַמְתֶּם|תָּרְמוּ`);
+FIELD({id:'time',da:'Tid og kalender',he:'זְמַן',icon:'⏰',nouns:`זְמַן|tid|m|זְמַנִּים
+שָׁעוֹן יָד|armbåndsur|m|שְׁעוֹנֵי יָד
+דַּקָּה|minut|f|דַּקּוֹת
+שְׁנִיָּיה|sekund|f|שְׁנִיּוֹת
+רֶבַע|et kvarter|m|רְבָעִים
+יוֹם|dag|m|יָמִים
+לַיְלָה|nat|m|לֵילוֹת
+בּוֹקֶר|morgen|m|בְּקָרִים
+צָהֳרַיִים|middag (klokken 12)|m|-
+אַחַר הַצָּהֳרַיִים|eftermiddag|m|-
+עֶרֶב|aften|m|עֲרָבִים
+חֲצוֹת|midnat|f|-
+שָׁבוּעַ|uge|m|שָׁבוּעוֹת
+סוֹף שָׁבוּעַ|weekend|m|סוֹפֵי שָׁבוּעַ
+חוֹדֶשׁ|måned|m|חוֹדָשִׁים
+שָׁנָה|år|f|שָׁנִים
+עָשׂוֹר|årti|m|עֲשׂוֹרִים
+מֵאָה|århundrede|f|מֵאוֹת
+יוֹם רִאשׁוֹן|søndag|m|יָמִים רִאשׁוֹנִים
+יוֹם שֵׁנִי|mandag|m|-
+יוֹם שְׁלִישִׁי|tirsdag|m|-
+יוֹם רְבִיעִי|onsdag|m|-
+יוֹם חֲמִישִׁי|torsdag|m|-
+יוֹם שִׁישִּׁי|fredag|m|-
+שַׁבָּת|lørdag (sabbat)|f|שַׁבָּתוֹת
+יָנוּאָר|januar|-|-
+פֶבְּרוּאָר|februar|-|-
+מֶרְץ|marts|-|-
+אַפְּרִיל|april|-|-
+מַאי|maj|-|-
+יוּנִי|juni|-|-
+יוּלִי|juli|-|-
+אוֹגוּסְט|august|-|-
+סֶפְּטֶמְבֶּר|september|-|-
+אוֹקְטוֹבֶּר|oktober|-|-
+נוֹבֶמְבֶּר|november|-|-
+דֵּצֶמְבֶּר|december|-|-
+הַיּוֹם|i dag|-|-
+מָחָר|i morgen|-|-
+אֶתְמוֹל|i går|-|-
+מָחֳרָתַיִים|i overmorgen|-|-
+שִׁלְשׁוֹם|i forgårs|-|-
+עַכְשָׁיו|nu|-|-
+אַחַר כָּךְ|bagefter|-|-
+לִפְנֵי|før|-|-
+אַחֲרֵי|efter|-|-
+מוּקְדָּם|tidligt|-|-
+מְאוּחָר|sent|-|-
+תָּמִיד|altid|-|-
+אַף פַּעַם|aldrig|-|-
+לִפְעָמִים|nogle gange|-|-
+בְּקָרוֹב|snart|-|-
+תַּאֲרִיךְ|dato|m|תַּאֲרִיכִים
+לוּחַ שָׁנָה|kalender|m|לוּחוֹת שָׁנָה
+יוֹמָן|dagbog (kalenderbog)|m|יוֹמָנִים
+תִּזְכּוֹרֶת|påmindelse|f|תִּזְכּוֹרוֹת
+עָתִיד|fremtid|m|-
+עָבָר|fortid|m|-`,
+verbs:`לְהִתְעוֹרֵר|at vågne|vågner|vågnede|מִתְעוֹרֵר|מִתְעוֹרֶרֶת|מִתְעוֹרְרִים|מִתְעוֹרְרוֹת|הִתְעוֹרַרְתִּי|הִתְעוֹרַרְתָּ|הִתְעוֹרַרְתְּ|הִתְעוֹרֵר|הִתְעוֹרְרָה|הִתְעוֹרַרְנוּ|הִתְעוֹרַרְתֶּם|הִתְעוֹרְרוּ
+לְמַהֵר|at skynde sig|skynder sig|skyndte sig|מְמַהֵר|מְמַהֶרֶת|מְמַהֲרִים|מְמַהֲרוֹת|מִיהַרְתִּי|מִיהַרְתָּ|מִיהַרְתְּ|מִיהֵר|מִיהֲרָה|מִיהַרְנוּ|מִיהַרְתֶּם|מִיהֲרוּ
+לִדְחוֹת|at udskyde|udskyder|udskød|דּוֹחֶה|דּוֹחָה|דּוֹחִים|דּוֹחוֹת|דָּחִיתִי|דָּחִיתָ|דָּחִית|דָּחָה|דָּחֲתָה|דָּחִינוּ|דְּחִיתֶם|דָּחוּ
+לִקְבּוֹעַ|at aftale (en tid)|aftaler|aftalte|קוֹבֵעַ|קוֹבַעַת|קוֹבְעִים|קוֹבְעוֹת|קָבַעְתִּי|קָבַעְתָּ|קָבַעַתְּ|קָבַע|קָבְעָה|קָבַעְנוּ|קְבַעְתֶּם|קָבְעוּ
+לִשְׁכּוֹחַ|at glemme|glemmer|glemte|שׁוֹכֵחַ|שׁוֹכַחַת|שׁוֹכְחִים|שׁוֹכְחוֹת|שָׁכַחְתִּי|שָׁכַחְתָּ|שָׁכַחַתְּ|שָׁכַח|שָׁכְחָה|שָׁכַחְנוּ|שְׁכַחְתֶּם|שָׁכְחוּ
+לְתַכְנֵן|at planlægge|planlægger|planlagde|מְתַכְנֵן|מְתַכְנֶנֶת|מְתַכְנְנִים|מְתַכְנְנוֹת|תִּכְנַנְתִּי|תִּכְנַנְתָּ|תִּכְנַנְתְּ|תִּכְנֵן|תִּכְנְנָה|תִּכְנַנּוּ|תִּכְנַנְתֶּם|תִּכְנְנוּ
+לְהִימָּשֵׁךְ|at vare|varer|varede|נִמְשָׁךְ|נִמְשֶׁכֶת|נִמְשָׁכִים|נִמְשָׁכוֹת|נִמְשַׁכְתִּי|נִמְשַׁכְתָּ|נִמְשַׁכְתְּ|נִמְשַׁךְ|נִמְשְׁכָה|נִמְשַׁכְנוּ|נִמְשַׁכְתֶּם|נִמְשְׁכוּ
+לְהִסְתַּיֵּים|at slutte|slutter|sluttede|מִסְתַּיֵּים|מִסְתַּיֶּימֶת|מִסְתַּיְּימִים|מִסְתַּיְּימוֹת|הִסְתַּיַּימְתִּי|הִסְתַּיַּימְתָּ|הִסְתַּיַּימְתְּ|הִסְתַּיֵּים|הִסְתַּיְּימָה|הִסְתַּיַּימְנוּ|הִסְתַּיַּימְתֶּם|הִסְתַּיְּימוּ
+לְאַחֵל|at ønske (nogen noget)|ønsker|ønskede|מְאַחֵל|מְאַחֶלֶת|מְאַחֲלִים|מְאַחֲלוֹת|אִיחַלְתִּי|אִיחַלְתָּ|אִיחַלְתְּ|אִיחֵל|אִיחֲלָה|אִיחַלְנוּ|אִיחַלְתֶּם|אִיחֲלוּ
+לַחְגּוֹג|at fejre|fejrer|fejrede|חוֹגֵג|חוֹגֶגֶת|חוֹגְגִים|חוֹגְגוֹת|חָגַגְתִּי|חָגַגְתָּ|חָגַגְתְּ|חָגַג|חָגְגָה|חָגַגְנוּ|חֲגַגְתֶּם|חָגְגוּ`,
+sentences:`מָה הַשָּׁעָה|Hvad er klokken
+הַשָּׁעָה שָׁלוֹשׁ וָרֶבַע|Klokken er kvart over tre
+נִתְרָאֶה מָחָר בַּבּוֹקֶר|Vi ses i morgen tidlig
+יֵשׁ לִי תּוֹר בְּיוֹם שֵׁנִי|Jeg har en tid på mandag
+אֵיזֶה יוֹם הַיּוֹם|Hvilken dag er det i dag
+הִתְעוֹרַרְתִּי מוּקְדָּם מְאוֹד|Jeg vågnede meget tidligt
+שָׁכַחְתִּי אֶת הַתַּאֲרִיךְ|Jeg har glemt datoen
+הַפְּגִישָׁה נִמְשְׁכָה שְׁעָתַיִים|Mødet varede to timer
+אֲנִי מְמַהֶרֶת לָרַכֶּבֶת|Jeg skynder mig til toget
+בּוֹאִי נִקְבַּע לְשָׁבוּעַ הַבָּא|Lad os aftale til næste uge`});
+
+FIELD({id:'clothes',da:'Tøj',he:'בְּגָדִים',icon:'👗',share:['shop','בֶּגֶד חוּלְצָה מִכְנָסַיִים שִׂמְלָה חֲצָאִית מְעִיל נַעַל גֶּרֶב כּוֹבַע צָעִיף תַּכְשִׁיט טַבַּעַת סְוֶודֶר גּוּפִיָּה תַּחְתּוֹנִים חֲזִיָּיה פִּיגָ׳מָה חָלוּק בֶּגֶד-יָם סַנְדָּל נַעַל-בַּיִת מַגָּף כְּפָפָה חֲגוֹרָה עֲנִיבָה כַּפְתּוֹר כִּיס שַׁרְווּל צַוָּוארוֹן בַּד כּוּתְנָה צֶמֶר שַׁרְשֶׁרֶת עָגִיל צָמִיד'],nouns:`חֲלִיפָה|jakkesæt|f|חֲלִיפוֹת
+זָ׳קֵט|blazer|m|זָ׳קֵטִים
+אֲפוֹדָה|strikvest|f|אֲפוֹדוֹת
+טְרֵנִינְג|træningstøj|m|טְרֵנִינְגִים
+גִּ׳ינְס|cowboybukser|m|-
+מִכְנָסַיִים קְצָרִים|shorts|m|-
+טַיְיץ|leggings|m|-
+גַּרְבּוֹנִים|strømpebukser|m|-
+נַעַל סְפּוֹרְט|kondisko|f|נַעֲלֵי סְפּוֹרְט
+נַעַל עָקֵב|højhælet sko|f|נַעֲלֵי עָקֵב
+שְׂרוֹךְ|snørebånd|m|שְׂרוֹכִים
+מִטְפַּחַת|tørklæde til håret|f|מִטְפָּחוֹת
+כִּיפָּה|kalot|f|כִּיפּוֹת
+כּוּמְתָּה|baret|f|כּוּמְתּוֹת
+מַטְפַּחַת אַף|lommetørklæde|f|מִטְפְּחוֹת אַף
+סִינָר|forklæde|m|סִינָרִים
+מַדִּים|uniform|m|-
+שִׂמְלַת כַּלָּה|brudekjole|f|שִׂמְלוֹת כַּלָּה
+מִשְׁקָפֵי קְרִיאָה|læsebriller|m|-
+תִּיק יָד|håndtaske|m|תִּיקֵי יָד
+סִיכָּה|broche|f|סִיכּוֹת
+רוּכְסָן שָׁבוּר|ødelagt lynlås|m|רוּכְסָנִים שְׁבוּרִים
+כֶּתֶם|plet|m|כְּתָמִים
+קֶרַע|flænge|m|קְרָעִים
+חוּט|tråd|m|חוּטִים
+מַחַט תְּפִירָה|synål|f|מַחֲטֵי תְּפִירָה
+מְכוֹנַת תְּפִירָה|symaskine|f|מְכוֹנוֹת תְּפִירָה
+מֶשִׁי|silke|m|-
+פִּשְׁתָּן|hør|m|-
+קְטִיפָה|fløjl|f|-
+אָרִיג|stof (vævet)|m|אֲרִיגִים
+פַּסִּים|striber|m|-
+מִשְׁבְּצוֹת|tern|f|-
+אוֹפְנָה|mode|f|אוֹפְנוֹת`,
+verbs:`לִלְבּוֹשׁ|at tage tøj på|tager på|tog på|לוֹבֵשׁ|לוֹבֶשֶׁת|לוֹבְשִׁים|לוֹבְשׁוֹת|לָבַשְׁתִּי|לָבַשְׁתָּ|לָבַשְׁתְּ|לָבַשׁ|לָבְשָׁה|לָבַשְׁנוּ|לְבַשְׁתֶּם|לָבְשׁוּ
+לִנְעוֹל נַעֲלַיִים|at tage sko på|tager sko på|tog sko på|נוֹעֵל נַעֲלַיִים|נוֹעֶלֶת נַעֲלַיִים|נוֹעֲלִים נַעֲלַיִים|נוֹעֲלוֹת נַעֲלַיִים|נָעַלְתִּי נַעֲלַיִים|נָעַלְתָּ נַעֲלַיִים|נָעַלְתְּ נַעֲלַיִים|נָעַל נַעֲלַיִים|נָעֲלָה נַעֲלַיִים|נָעַלְנוּ נַעֲלַיִים|נְעַלְתֶּם נַעֲלַיִים|נָעֲלוּ נַעֲלַיִים
+לַחְבּוֹשׁ|at have hat på|har hat på|havde hat på|חוֹבֵשׁ|חוֹבֶשֶׁת|חוֹבְשִׁים|חוֹבְשׁוֹת|חָבַשְׁתִּי|חָבַשְׁתָּ|חָבַשְׁתְּ|חָבַשׁ|חָבְשָׁה|חָבַשְׁנוּ|חֲבַשְׁתֶּם|חָבְשׁוּ
+לִפְשׁוֹט|at tage tøjet af|tager af|tog af|פּוֹשֵׁט|פּוֹשֶׁטֶת|פּוֹשְׁטִים|פּוֹשְׁטוֹת|פָּשַׁטְתִּי|פָּשַׁטְתָּ|פָּשַׁטְתְּ|פָּשַׁט|פָּשְׁטָה|פָּשַׁטְנוּ|פְּשַׁטְתֶּם|פָּשְׁטוּ
+לְהִתְלַבֵּשׁ|at klæde sig på|klæder sig på|klædte sig på|מִתְלַבֵּשׁ|מִתְלַבֶּשֶׁת|מִתְלַבְּשִׁים|מִתְלַבְּשׁוֹת|הִתְלַבַּשְׁתִּי|הִתְלַבַּשְׁתָּ|הִתְלַבַּשְׁתְּ|הִתְלַבֵּשׁ|הִתְלַבְּשָׁה|הִתְלַבַּשְׁנוּ|הִתְלַבַּשְׁתֶּם|הִתְלַבְּשׁוּ
+לְהַתְאִים|at passe til|passer|passede|מַתְאִים|מַתְאִימָה|מַתְאִימִים|מַתְאִימוֹת|הִתְאַמְתִּי|הִתְאַמְתָּ|הִתְאַמְתְּ|הִתְאִים|הִתְאִימָה|הִתְאַמְנוּ|הִתְאַמְתֶּם|הִתְאִימוּ
+לִתְפּוֹר|at sy|syr|syede|תּוֹפֵר|תּוֹפֶרֶת|תּוֹפְרִים|תּוֹפְרוֹת|תָּפַרְתִּי|תָּפַרְתָּ|תָּפַרְתְּ|תָּפַר|תָּפְרָה|תָּפַרְנוּ|תְּפַרְתֶּם|תָּפְרוּ
+לְגַהֵץ|at stryge|stryger|strøg|מְגַהֵץ|מְגַהֶצֶת|מְגַהֲצִים|מְגַהֲצוֹת|גִּיהַצְתִּי|גִּיהַצְתָּ|גִּיהַצְתְּ|גִּיהֵץ|גִּיהֲצָה|גִּיהַצְנוּ|גִּיהַצְתֶּם|גִּיהֲצוּ
+לִסְרוֹג|at strikke|strikker|strikkede|סוֹרֵג|סוֹרֶגֶת|סוֹרְגִים|סוֹרְגוֹת|סָרַגְתִּי|סָרַגְתָּ|סָרַגְתְּ|סָרַג|סָרְגָה|סָרַגְנוּ|סְרַגְתֶּם|סָרְגוּ`,
+sentences:`מָה אַתְּ לוֹבֶשֶׁת הַיּוֹם|Hvad har du på i dag
+הַחוּלְצָה הַזֹּאת קְטַנָּה עָלַיי|Denne bluse er for lille til mig
+אֶפְשָׁר לִמְדּוֹד אֶת הַשִּׂמְלָה|Må jeg prøve kjolen
+קַר בַּחוּץ תִּלְבְּשִׁי מְעִיל|Det er koldt ude, tag en frakke på
+הַצֶּבַע הַזֶּה מַתְאִים לָךְ|Den farve klæder dig
+אֲנִי מְחַפֶּשֶׂת נַעֲלַיִים נוֹחוֹת|Jeg leder efter behagelige sko
+יֵשׁ כֶּתֶם עַל הַחֲצָאִית|Der er en plet på nederdelen
+הִיא סָרְגָה צָעִיף לַנֶּכֶד|Hun strikkede et halstørklæde til sit barnebarn`});
+
+FIELD({id:'feelings',da:'Følelser og samtale',he:'רְגָשׁוֹת',icon:'💬',nouns:`רֶגֶשׁ|følelse|m|רְגָשׁוֹת
+שָׂמֵחַ|glad|-|-
+עָצוּב|trist|-|-
+כּוֹעֵס|vred|-|-
+עָיֵיף|træt|-|-
+רָעֵב|sulten|-|-
+צָמֵא|tørstig|-|-
+מוּדְאָג|bekymret|-|-
+מְרוּגָּשׁ|spændt (rørt)|-|-
+מוּפְתָּע|overrasket|-|-
+גֵּאֶה|stolt|-|-
+בּוֹדֵד|ensom|-|-
+רָגוּעַ|rolig|-|-
+לָחוּץ|stresset|-|-
+מְאוּכְזָב|skuffet|-|-
+שִׂמְחַת חַיִּים|livsglæde|f|-
+עֶצֶב|tristhed|m|-
+כַּעַס|vrede|m|כְּעָסִים
+פַּחַד|angst|m|פְּחָדִים
+דְּאָגָה|bekymring|f|דְּאָגוֹת
+תִּקְוָוה|håb|f|תִּקְווֹת
+חֲלוֹם|drøm|m|חֲלוֹמוֹת
+סַבְלָנוּת|tålmodighed|f|-
+אוֹשֶׁר|lykke|m|-
+הַפְתָּעָה|overraskelse|f|הַפְתָּעוֹת
+שִׂיחָה|samtale|f|שִׂיחוֹת
+שְׁאֵלָה|spørgsmål|f|שְׁאֵלוֹת
+תְּשׁוּבָה|svar|f|תְּשׁוּבוֹת
+מִילָּה|ord|f|מִילִּים
+מִשְׁפָּט|sætning|m|מִשְׁפָּטִים
+שָׂפָה זָרָה|fremmedsprog|f|שָׂפוֹת זָרוֹת
+בְּרָכָה|hilsen (velsignelse)|f|בְּרָכוֹת
+מַחְמָאָה|kompliment|f|מַחְמָאוֹת
+סְלִיחָה|undskyld|f|סְלִיחוֹת
+תּוֹדָה|tak|f|תּוֹדוֹת
+בְּבַקָּשָׁה|vær så venlig|-|-
+מַזָּל טוֹב|tillykke|-|-
+בְּהַצְלָחָה|held og lykke|-|-
+לְהִתְרָאוֹת|på gensyn|-|-
+לַיְלָה טוֹב|godnat|-|-
+מָה נִשְׁמָע|hvordan går det|-|-
+אֵין בְּעַד מָה|selv tak|-|-
+בֶּאֱמֶת|virkelig|-|-
+אוּלַי|måske|-|-
+בֶּטַח|selvfølgelig|-|-
+בְּדִיּוּק|præcis|-|-
+חֲבָל|ærgerligt|-|-`,
+verbs:`לַחְשׁוֹב|at tænke|tænker|tænkte|חוֹשֵׁב|חוֹשֶׁבֶת|חוֹשְׁבִים|חוֹשְׁבוֹת|חָשַׁבְתִּי|חָשַׁבְתָּ|חָשַׁבְתְּ|חָשַׁב|חָשְׁבָה|חָשַׁבְנוּ|חֲשַׁבְתֶּם|חָשְׁבוּ
+לְהָבִין|at forstå|forstår|forstod|מֵבִין|מְבִינָה|מְבִינִים|מְבִינוֹת|הֵבַנְתִּי|הֵבַנְתָּ|הֵבַנְתְּ|הֵבִין|הֵבִינָה|הֵבַנּוּ|הֲבַנְתֶּם|הֵבִינוּ
+לִדְאוֹג|at bekymre sig|bekymrer sig|bekymrede sig|דּוֹאֵג|דּוֹאֶגֶת|דּוֹאֲגִים|דּוֹאֲגוֹת|דָּאַגְתִּי|דָּאַגְתָּ|דָּאַגְתְּ|דָּאַג|דָּאֲגָה|דָּאַגְנוּ|דְּאַגְתֶּם|דָּאֲגוּ
+לִשְׂמוֹחַ|at glæde sig|glæder sig|glædede sig|שָׂמֵחַ|שְׂמֵחָה|שְׂמֵחִים|שְׂמֵחוֹת|שָׂמַחְתִּי|שָׂמַחְתָּ|שָׂמַחַתְּ|שָׂמַח|שָׂמְחָה|שָׂמַחְנוּ|שְׂמַחְתֶּם|שָׂמְחוּ
+לִכְעוֹס|at være vred|er vred|var vred|כּוֹעֵס|כּוֹעֶסֶת|כּוֹעֲסִים|כּוֹעֲסוֹת|כָּעַסְתִּי|כָּעַסְתָּ|כָּעַסְתְּ|כָּעַס|כָּעֲסָה|כָּעַסְנוּ|כְּעַסְתֶּם|כָּעֲסוּ
+לְפַחֵד|at være bange|er bange|var bange|מְפַחֵד|מְפַחֶדֶת|מְפַחֲדִים|מְפַחֲדוֹת|פִּחַדְתִּי|פִּחַדְתָּ|פִּחַדְתְּ|פִּחֵד|פִּחֲדָה|פִּחַדְנוּ|פִּחַדְתֶּם|פִּחֲדוּ
+לוֹמַר|at sige|siger|sagde|אוֹמֵר|אוֹמֶרֶת|אוֹמְרִים|אוֹמְרוֹת|אָמַרְתִּי|אָמַרְתָּ|אָמַרְתְּ|אָמַר|אָמְרָה|אָמַרְנוּ|אֲמַרְתֶּם|אָמְרוּ
+לַעֲנוֹת|at svare|svarer|svarede|עוֹנֶה|עוֹנָה|עוֹנִים|עוֹנוֹת|עָנִיתִי|עָנִיתָ|עָנִית|עָנָה|עָנְתָה|עָנִינוּ|עֲנִיתֶם|עָנוּ
+לְהַסְבִּיר|at forklare|forklarer|forklarede|מַסְבִּיר|מַסְבִּירָה|מַסְבִּירִים|מַסְבִּירוֹת|הִסְבַּרְתִּי|הִסְבַּרְתָּ|הִסְבַּרְתְּ|הִסְבִּיר|הִסְבִּירָה|הִסְבַּרְנוּ|הִסְבַּרְתֶּם|הִסְבִּירוּ
+לְהַקְשִׁיב|at lytte|lytter|lyttede|מַקְשִׁיב|מַקְשִׁיבָה|מַקְשִׁיבִים|מַקְשִׁיבוֹת|הִקְשַׁבְתִּי|הִקְשַׁבְתָּ|הִקְשַׁבְתְּ|הִקְשִׁיב|הִקְשִׁיבָה|הִקְשַׁבְנוּ|הִקְשַׁבְתֶּם|הִקְשִׁיבוּ
+לְהִתְגַּעְגֵּעַ|at savne|savner|savnede|מִתְגַּעְגֵּעַ|מִתְגַּעְגַּעַת|מִתְגַּעְגְּעִים|מִתְגַּעְגְּעוֹת|הִתְגַּעְגַּעְתִּי|הִתְגַּעְגַּעְתָּ|הִתְגַּעְגַּעַתְּ|הִתְגַּעְגֵּעַ|הִתְגַּעְגְּעָה|הִתְגַּעְגַּעְנוּ|הִתְגַּעְגַּעְתֶּם|הִתְגַּעְגְּעוּ
+לִרְצוֹת|at ville|vil|ville|רוֹצֶה|רוֹצָה|רוֹצִים|רוֹצוֹת|רָצִיתִי|רָצִיתָ|רָצִית|רָצָה|רָצְתָה|רָצִינוּ|רְצִיתֶם|רָצוּ`,
+sentences:`מָה שְׁלוֹמְךָ הַיּוֹם|Hvordan har du det i dag (til en mand)
+אֲנִי שְׂמֵחָה לִרְאוֹת אוֹתְךָ|Jeg er glad for at se dig
+אַל תִּדְאַג הַכֹּל בְּסֵדֶר|Bare rolig, alt er i orden
+הִתְגַּעְגַּעְתִּי אֵלֶיךָ מְאוֹד|Jeg har savnet dig meget
+לֹא הֵבַנְתִּי אֶת הַשְּׁאֵלָה|Jeg forstod ikke spørgsmålet
+אֶפְשָׁר לְהַגִּיד אֶת זֶה שׁוּב|Kan du sige det igen
+דַּבֵּר לְאַט בְּבַקָּשָׁה|Tal langsomt, tak
+אֲנִי חוֹשֶׁבֶת שֶׁאַתָּה צוֹדֵק|Jeg tror, du har ret
+מָה אָמַרְתָּ|Hvad sagde du
+תּוֹדָה עַל הָעֶזְרָה|Tak for hjælpen`});
+
+ADJECTIVES(`חַם|חַמָּה|חַמִּים|חַמּוֹת|varm
+קַר|קָרָה|קָרִים|קָרוֹת|kold
+אָרוֹךְ|אֲרוּכָּה|אֲרוּכִּים|אֲרוּכּוֹת|lang
+קָצָר|קְצָרָה|קְצָרִים|קְצָרוֹת|kort
+כָּבֵד|כְּבֵדָה|כְּבֵדִים|כְּבֵדוֹת|tung
+שָׁחוֹר|שְׁחוֹרָה|שְׁחוֹרִים|שְׁחוֹרוֹת|sort`);
 
 const app=document.getElementById('app');
 const load=(k,d)=>{try{const v=localStorage.getItem('vivi.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}};
@@ -1271,12 +1924,13 @@ const he=(t,cls='')=>`<span class="he ${cls}" dir="rtl" lang="he" data-he="${t}"
 const lines=s=>s.trim().split('\n').map(l=>l.split('|'));
 const NOUNS=[],VERBS=[],SENT=[];
 FIELDS.forEach(f=>{
- lines(f.nouns).forEach(([h,da,g,pl])=>NOUNS.push({h,da,g,pl,f:f.id,k:'n:'+h}));
+ lines(f.nouns).forEach(([h,da,g,pl])=>NOUNS.push({h,da,g,pl:pl==='-'?'':pl,f:f.id,k:'n:'+h}));
  lines(f.verbs).forEach(([h,da,dapr,dapa,...x])=>VERBS.push({h,da,dapr,dapa,pres:x.slice(0,4),past:x.slice(4,12),f:f.id,k:'v:'+h}));
  lines(f.sentences).forEach(([h,da])=>SENT.push({h,da,f:f.id,k:'s:'+h}));
 });
 const ADJS=lines(ADJ).map(([ms,fs,mp,fp,da])=>({forms:[ms,fs,mp,fp],h:ms,da,f:'adj',k:'a:'+ms}));
-const inField=a=>field==='all'?a:a.filter(x=>x.f===field);
+/* a word can stand in two fields (clothes are also in the shop): in "all" it counts once */
+const inField=a=>field==='all'?[...new Map(a.map(x=>[x.k,x])).values()]:a.filter(x=>x.f===field);
 const vocab=()=>[...inField(NOUNS),...inField(VERBS),...ADJS];
 
 /* ---------- memory ---------- */
@@ -1286,6 +1940,7 @@ const rate=r=>r&&r.last.length?r.last.reduce((a,b)=>a+b,0)/r.last.length:0;
 /* what kind of mistake was it? the same code coming back shows a habit */
 function mistake(q,o){
  const at=(c,x)=>({c,x,s:q.skill,d:Date.now()});
+ if(q.skill==='forms')return at(`forms:${q.want}>${o.tag}`,[q.after,o.tr]);
  if(q.skill==='past')return at(`past:${q.want}>${o.tag}`,[q.after,o.t]);
  if(q.skill==='present')return at(`present:${q.want}>${o.tag}`,[q.after,o.t]);
  if(q.skill==='agree'){const j=o.tag;if(typeof j==='string')return at('agree:word',[q.after,o.t]);
@@ -1340,7 +1995,14 @@ const alike=x=>{const all=kindOf(x)==='n'?NOUNS:kindOf(x)==='v'?VERBS:ADJS;
 const about=x=>kindOf(x)==='n'?`${he(x.h)} = ${x.da}${x.g==='-'?'':x.g==='m'?' · hankøn':' · hunkøn'}${x.pl?` · flertal ${he(x.pl)}`:''}`
  :kindOf(x)==='v'?`${he(x.h)} = ${x.da}`:`${he(x.h)} / ${he(x.forms[1])} = ${x.da}`;
 const danish=x=>({t:x.da,heb:false,tr:x.h}),hebrew=x=>({t:x.h,heb:true,tr:x.da});
-const pastDa=(v,i)=>`${PAST[i][0]} ${v.dapa}`,presDa=(v,i)=>`${v.dapr} (${FORM[i]})`;
+const SIG=['mig','dig','dig','sig','sig','os','jer','sig'];
+const refl=(t,i)=>t.replace(/\bsig\b/,SIG[i]);
+const pastDa=(v,i)=>`${PAST[i][0]} ${refl(v.dapa,i)}`,presDa=(v,i)=>`${v.dapr} (${FORM[i]})`;
+/* every form of a verb with who and when in Danish */
+const shortWho=['jeg','du','du','han','hun','vi','I','de'],tail=['',' (til en mand)',' (til en kvinde)','','','','',''];
+const formsOf=v=>[...v.past.map((h,i)=>({h,tag:'p'+i,da:`${shortWho[i]} ${refl(v.dapa,i)}${tail[i]}`})),
+ ...v.pres.map((h,i)=>({h,tag:'n'+i,da:['han','hun','de','de'][i]+' '+v.dapr+(i===3?' (kun kvinder)':'')})),{h:v.h,tag:'inf',da:v.da}];
+const FORM_TIP={n0:'Nutid, hankøn ental: kan være jeg, du eller han.',n1:'Nutid, hunkøn ental: kan være jeg, du eller hun.',n2:'Nutid, flertal: kan være vi, I eller de.',n3:'Nutid, hunkøn flertal: kun om kvinder.'};
 /* every single word form with its meaning, for the sentence builder */
 let glossary;
 function gloss(){
@@ -1353,9 +2015,19 @@ function gloss(){
 }
 
 const MAKE={
- listen:()=>sample(vocab(),10).map(x=>({skill:'listen',item:x,ask:'Hvad hører du?',audio:x.h,opts:options(danish(x),alike(x).map(danish)),answer:x.da,why:about(x)})),
+ listen:()=>sample(vocab(),10).map(x=>({skill:'listen',item:x,ask:'Hvad hører du?',audio:x.h,big:he(x.h),after:x.h,opts:options(danish(x),alike(x).map(danish)),answer:x.da,why:about(x)})),
  read:()=>sample(vocab(),10).map(x=>({skill:'read',item:x,ask:'Hvad betyder ordet?',big:he(x.h),after:x.h,opts:options(danish(x),alike(x).map(danish)),answer:x.da,why:about(x)})),
  toHeb:()=>sample(vocab(),10).map(x=>({skill:'toHeb',item:x,ask:'Hvad hedder det på hebraisk?',big:x.da,after:x.h,opts:options(hebrew(x),alike(x).map(hebrew)),answer:x.h,why:about(x)})),
+ forms:()=>sample(inField(VERBS),10).map(v=>{
+   const all=formsOf(v),t=pick(all.filter(f=>f.tag!=='inf'&&f.tag!=='n3'));
+   /* never offer an answer whose Hebrew looks exactly like the word shown */
+   const free=shuffle(all.filter(f=>f!==t&&show(f.h)!==show(t.h)));
+   const same={p0:['n0','n1'],p1:['n0'],p2:['n1'],p3:['n0'],p4:['n1'],p5:['n2'],p6:['n2','p7'],p7:['n2','p6'],n0:['p3'],n1:['p4'],n2:['p7','p6']}[t.tag];
+   const near=free.filter(f=>same.includes(f.tag)),opt=f=>({t:f.da,heb:false,tr:f.h,tag:f.tag});
+   const right=opt(t);
+   return {skill:'forms',item:v,want:t.tag,ask:'Hvem gør det, og hvornår?',big:he(t.h),sub:v.da,after:t.h,
+    opts:options(right,[...near,...free.filter(f=>!near.includes(f))].map(opt)),answer:t.da,
+    why:`${he(t.h)} = ${t.da}<br>${t.tag[0]==='p'?PAST[+t.tag[1]][2]:FORM_TIP[t.tag]}`}}),
  past:()=>sample(inField(VERBS),10).map(v=>{const p=rnd(8),P=PAST[p];
    const others=[...shuffle(v.past.map((t,i)=>({t,heb:true,tag:i,tr:pastDa(v,i)})).filter(o=>o.tag!==p)),{t:v.pres[0],heb:true,tag:'nu',tr:presDa(v,0)},{t:v.h,heb:true,tag:'inf',tr:v.da}];
    return {skill:'past',item:v,person:P[0],want:p,say:P[1]+' '+v.past[p],ask:'Vælg den rigtige form i datid',big:`${P[0]} ${v.dapa}`,sub:`${v.da} · ${he(v.h)}`,after:v.past[p],
@@ -1368,7 +2040,7 @@ const MAKE={
    opts:[{t:'זָכָר',heb:true,small:'hankøn',g:'m'},{t:'נְקֵבָה',heb:true,small:'hunkøn',g:'f'}],answer:x.g==='m'?'זָכָר':'נְקֵבָה',why:genderTip(x)})),
  agree:()=>sample(inField(NOUNS).filter(x=>x.pl&&x.pl!==x.h&&x.g!=='-'),10).map(x=>{
    const many=Math.random()<.6,noun=many?x.pl:x.h,i=(many?2:0)+(x.g==='f'?1:0);
-   const [A,B]=shuffle(ADJS.slice(0,6)),right=A.forms[i];
+   const [A,B]=shuffle([...ADJS.slice(0,6),...ADJS.slice(12)]),right=A.forms[i];
    return {skill:'agree',item:x,gender:x.g,want:i,ask:`Sæt „${A.da}" i den rigtige form`,big:he(noun+' ___'),sub:`${x.da}${many?' (flertal)':''}`,after:noun+' '+right,
     opts:options({t:right,heb:true,tr:`${A.da} (${FORM[i]})`},[...A.forms.map((t,j)=>({t,heb:true,tag:j,tr:`${A.da} (${FORM[j]})`})),...B.forms.map((t,j)=>({t,heb:true,tag:'w'+j,tr:`${B.da} (${FORM[j]})`}))]),answer:right,
     why:`${he(x.h)} er ${x.g==='m'?'hankøn':'hunkøn'}${many?' og står i flertal':''}: ${he(noun+' '+right)}`
@@ -1392,7 +2064,7 @@ function genderTip(x){
 }
 
 /* ---------- screens ---------- */
-const NAMES={listen:'Lyt',read:'Læs',toHeb:'Oversæt',sentence:'Sætninger',past:'Datid',present:'Nutid',gender:'Han- eller hunkøn',agree:'Tillægsord',mix:'Blandet træning'};
+const NAMES={forms:'Verbformer',listen:'Lyt',read:'Læs',toHeb:'Oversæt',sentence:'Sætninger',past:'Datid',present:'Nutid',gender:'Han- eller hunkøn',agree:'Tillægsord',mix:'Blandet træning'};
 function greeting(){const h=new Date().getHours();return (h>=5&&h<12?'בּוֹקֶר טוֹב':h>=12&&h<17?'צָהֳרַיִים טוֹבִים':h>=17&&h<22?'עֶרֶב טוֹב':'שָׁלוֹם')+', וִיוִי'}
 function frame(inner,back){
  app.innerHTML=`<header>${back?'<button class="chip" id="home">‹ Forsiden</button>':`<span class="brand">Vivis hebraisk<small>Version ${APP_VERSION}<br>Opdateret ${APP_UPDATED}</small></span>`}
@@ -1409,10 +2081,10 @@ function home(){
  <h2>Område</h2><div class="fields">
   <button class="field" data-f="all">Alle områder</button>${FIELDS.map(f=>`<button class="field" data-f="${f.id}">${f.da}</button>`).join('')}
   ${COMING.map(c=>`<button class="field soon" disabled>${c}</button>`).join('')}</div>
- <p class="note">De grå områder kommer senere.</p>
+ <p class="note">Det grå område kommer senere.</p>
  <button class="tile wide mix" data-m="mix"><b>${NAMES.mix}</b><small>lidt af det hele</small></button>
  <h2>Ord og sætninger</h2><div class="tiles">${tile('listen','hør og forstå')}${tile('read','hebraisk til dansk')}${tile('toHeb','dansk til hebraisk')}${tile('sentence','byg og forstå')}</div>
- <h2>Grammatik</h2><div class="tiles">${tile('past','jeg skrev, hun skrev','g')}${tile('present','jeg skriver','g')}${tile('gender','זָכָר og נְקֵבָה'.replace(/(זָכָר|נְקֵבָה)/g,m=>he(m)),'g')}${tile('agree','stor, store','g')}</div>
+ <h2>Grammatik</h2><button class="tile wide g" data-m="forms"><b>${NAMES.forms}</b><small>${he('הֲלַכְתֶּם')} = I gik</small></button><div class="tiles">${tile('past','jeg skrev, hun skrev','g')}${tile('present','jeg skriver','g')}${tile('gender','זָכָר og נְקֵבָה'.replace(/(זָכָר|נְקֵבָה)/g,m=>he(m)),'g')}${tile('agree','stor, store','g')}</div>
  <button class="tile wide stat" id="stats"><b>Din fremgang</b><small>det, du skal øve</small></button>
  <p class="note" id="novoice" ${voiceMissing()?'':'hidden'}>Din telefon har ingen hebraisk stemme endnu. Gå til Indstillinger, søg efter „Tekst til tale", vælg Googles talemotor og installer stemmedata til hebraisk.</p>`);
  const mark=()=>document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===field));mark();
@@ -1506,7 +2178,7 @@ function summary(){
 }
 
 /* ---------- where to spend the time ---------- */
-const CAN={listen:'at forstå ord, du hører',read:'at læse ord',toHeb:'at finde det hebraiske ord',sentence:'sætninger',past:'at bøje verber i datid',present:'at bøje verber i nutid',gender:'at kende hankøn fra hunkøn',agree:'at bøje tillægsord'};
+const CAN={forms:'at se, hvem der gør hvad og hvornår',listen:'at forstå ord, du hører',read:'at læse ord',toHeb:'at finde det hebraiske ord',sentence:'sætninger',past:'at bøje verber i datid',present:'at bøje verber i nutid',gender:'at kende hankøn fra hunkøn',agree:'at bøje tillægsord'};
 const NEED=8;
 function advice(){
  const known=Object.keys(CAN).filter(k=>stats.skill[k]&&stats.skill[k].n>=NEED).sort((a,b)=>rate(stats.skill[b])-rate(stats.skill[a]));
@@ -1526,10 +2198,12 @@ function advice(){
  return {text,tips,known};
 }
 const FORM=['hankøn ental','hunkøn ental','hankøn flertal','hunkøn flertal'];
+const WHEN={p0:'„jeg" i datid',p1:'„du" (mand) i datid',p2:'„du" (kvinde) i datid',p3:'„han" i datid',p4:'„hun" i datid',p5:'„vi" i datid',p6:'„I" i datid',p7:'„de" i datid',n0:'nutid, hankøn ental',n1:'nutid, hunkøn ental',n2:'nutid, hankøn flertal',n3:'nutid, hunkøn flertal',inf:'grundformen (at …)'};
 const who=i=>`„${PAST[i][0]}"`;
 /* a habit in plain Danish */
 function explain(code){
  const [kind,rest='']=code.split(':'),[w,g]=rest.split('>');
+ if(kind==='forms')return `Verbformer: du tror, det er ${WHEN[g]}, når det er ${WHEN[w]}.`;
  if(kind==='past')return g==='nu'?`Du vælger nutid, hvor der skal datid (${who(+w)}).`:g==='inf'?`Du vælger grundformen (at …), hvor der skal datid (${who(+w)}).`:`Datid: du tager formen for ${who(+g)}, når det skal være ${who(+w)}.`;
  if(kind==='present')return g==='da'?'Du vælger datid, hvor der skal nutid.':g==='inf'?'Du vælger grundformen (at …), hvor der skal nutid.':`Nutid: du vælger ${FORM[+g]}, når det skal være ${FORM[+w]}.`;
  if(kind==='agree')return {gender:'Tillægsord: tallet er rigtigt, men kønnet er forkert.',number:'Tillægsord: kønnet er rigtigt, men du blander ental og flertal.',both:'Tillægsord: både køn og tal går galt.',word:'Tillægsord: du vælger et andet ord end det, der spørges om.'}[rest];
@@ -1563,6 +2237,7 @@ function progress(){
  <h2>Øvelse for øvelse</h2><div class="card left">${all.map(k=>{const r=stats.skill[k],ok=r&&r.n>=NEED,p=Math.round(rate(r)*100);
    return `<div class="meter"><span>${NAMES[k]}</span><b>${ok?p+' %':r?r.n+' svar':'–'}</b><i><i class="${p>=80?'hi':p>=60?'mid':'lo'}" style="width:${ok?p:0}%"></i></i></div>`}).join('')}
    <p class="sub">Procenten viser dine seneste 30 svar.</p></div>
+ <h2>Verbformer, form for form</h2><div class="card left">${bars(Object.keys(WHEN).filter(k=>k!=='inf'&&k!=='n3').map(k=>[WHEN[k],(stats.form||{})['forms:'+k]]))}</div>
  <h2>Datid, person for person</h2><div class="card left">${bars(PAST.map(P=>[P[0],stats.person[P[0]]]))}</div>
  <h2>Nutid, form for form</h2><div class="card left">${bars(FORM.map((n,i)=>[n,(stats.form||{})['present:'+i]]))}</div>
  <h2>Tillægsord, form for form</h2><div class="card left">${bars(FORM.map((n,i)=>[n,(stats.form||{})['agree:'+i]]))}</div>
